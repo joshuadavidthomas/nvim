@@ -152,3 +152,15 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
     vim.bo[args.buf].filetype = "yaml.tpl"
   end,
 })
+
+-- Exact Contract and Forma indentation and comment defaults
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("exact-contract-filetype"),
+  pattern = { "exact-contract", "exact-forma" },
+  callback = function(args)
+    vim.bo[args.buf].commentstring = "// %s"
+    vim.bo[args.buf].shiftwidth = 2
+    vim.bo[args.buf].tabstop = 2
+    vim.bo[args.buf].expandtab = true
+  end,
+})

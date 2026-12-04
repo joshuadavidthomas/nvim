@@ -1,6 +1,8 @@
 vim.filetype.add({
   extension = {
+    contract = "exact-contract",
     ebnf = "ebnf",
+    forma = "exact-forma",
     hujson = "jsonc",
     mdsvex = "mdsvex",
     mdx = "mdx",
@@ -14,5 +16,7 @@ vim.filetype.add({
   },
 })
 
+vim.treesitter.language.register("contract", "exact-contract")
+vim.treesitter.language.register("forma", "exact-forma")
 vim.treesitter.language.register("twig", "nunjucks")
 vim.treesitter.language.register("markdown", { "mdx", "mdsvex" })

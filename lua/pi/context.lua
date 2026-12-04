@@ -36,13 +36,8 @@ end
 --- named node of a useful type (function, class, variable declaration).
 ---@return TSNode|nil node, string|nil type
 local function find_enclosing_node()
-  local ok, ts_utils = pcall(require, "nvim-treesitter.ts_utils")
-  if not ok then
-    return nil, nil
-  end
-
-  local node = ts_utils.get_node_at_cursor()
-  if not node then
+  local ok, node = pcall(vim.treesitter.get_node)
+  if not ok or not node then
     return nil, nil
   end
 

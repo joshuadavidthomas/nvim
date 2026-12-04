@@ -1,130 +1,119 @@
--- Nvim Treesitter configurations and abstraction layer
+local ensure_installed = {
+  "astro",
+  "bash",
+  "c",
+  "contract",
+  "css",
+  "diff",
+  "dockerfile",
+  "fish",
+  "forma",
+  "git_config",
+  "git_rebase",
+  "gitattributes",
+  "gitcommit",
+  "gitignore",
+  "go",
+  "gomod",
+  "gosum",
+  "gowork",
+  "gotmpl",
+  "html",
+  "htmldjango",
+  "javascript",
+  "jinja",
+  "jinja_inline",
+  "jsdoc",
+  "json",
+  "json5",
+  "just",
+  "liquid",
+  "lua",
+  "luadoc",
+  "luap",
+  "markdown",
+  "markdown_inline",
+  "ninja",
+  "printf",
+  "python",
+  "query",
+  "regex",
+  "ron",
+  "rst",
+  "rust",
+  "svelte",
+  "toml",
+  "tsx",
+  "twig",
+  "typescript",
+  "vim",
+  "vimdoc",
+  "xml",
+  "yaml",
+}
+
+local function register_custom_parsers()
+  local parsers = require("nvim-treesitter.parsers")
+  parsers.contract = {
+    install_info = {
+      url = "https://github.com/joshuadavidthomas/tree-sitter-contract",
+      queries = "queries",
+    },
+    tier = 2,
+  }
+  parsers.forma = {
+    install_info = {
+      url = "https://github.com/joshuadavidthomas/tree-sitter-forma",
+      queries = "queries",
+    },
+    tier = 2,
+  }
+end
+
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    -- The archived `main` branch is a separate rewrite with different setup.
-    -- This config targets the legacy branch layout.
-    branch = "master",
-    version = false, -- last release is way too old and doesn't work on Windows
+    branch = "main",
+    lazy = false,
     build = ":TSUpdate",
-    event = "LazyFile",
-    lazy = require("utils.vim").opened_to_file, -- load treesitter early when opening a file from the cmdline
-    init = function(plugin)
-      -- PERF: add nvim-treesitter queries to the rtp early
-      -- This is needed because a bunch of plugins no longer `require("nvim-treesitter")`, which
-      -- no longer trigger the **nvim-treesitter** module to be loaded in time.
-      -- Luckily, the only things that those plugins need are the custom queries, which we make available
-      -- during startup.
-      require("lazy.core.loader").add_to_rtp(plugin)
-      local runtime_dir = plugin.dir .. "/runtime"
-      if vim.uv.fs_stat(runtime_dir) then
-        vim.opt.rtp:prepend(runtime_dir)
+    keys = {
+      { "<C-space>", "van", mode = "n", remap = true, desc = "Init Treesitter Selection" },
+      { "<C-space>", "an", mode = "x", remap = true, desc = "Increment Selection" },
+      { "<bs>", "in", mode = "x", remap = true, desc = "Decrement Selection" },
+    },
+    config = function()
+      local ts = require("nvim-treesitter")
+      ts.setup()
+
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("josh-treesitter-parsers", { clear = true }),
+        pattern = "TSUpdate",
+        callback = register_custom_parsers,
+      })
+      register_custom_parsers()
+
+      vim.treesitter.language.register("yaml", "yaml.tpl")
+
+      local installed = {}
+      for _, lang in ipairs(ts.get_installed()) do
+        installed[lang] = true
       end
-      -- Register custom query predicates/directives early so injection queries work
-      -- before the full treesitter config runs. The frozen `master` branch exposes
-      -- a Lua module here; `main` moved this to a runtime plugin file.
-      local ok = pcall(require, "nvim-treesitter.query_predicates")
-      if not ok then
-        local predicate_file = plugin.dir .. "/plugin/query_predicates.lua"
-        if vim.uv.fs_stat(predicate_file) then
-          dofile(predicate_file)
-        end
-      end
-      require("utils.treesitter_compat").patch_nvim_treesitter_query_predicates()
-    end,
-    config = function(_, opts)
-      local ok, configs = pcall(require, "nvim-treesitter.configs")
-      if ok then
-        configs.setup(opts)
-      else
-        require("nvim-treesitter").setup(opts)
+      local missing = vim.tbl_filter(function(lang)
+        return not installed[lang]
+      end, ensure_installed)
+      if #missing > 0 then
+        ts.install(missing)
       end
 
-      -- Register yaml parser for yaml.tpl filetype
-      vim.treesitter.language.register("yaml", "yaml.tpl")
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("josh-treesitter", { clear = true }),
+        callback = function(args)
+          if pcall(vim.treesitter.start, args.buf) then
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
     end,
-    cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
-    keys = {
-      { "<c-space>", desc = "Increment Selection" },
-      { "<bs>", desc = "Decrement Selection", mode = "x" },
-    },
-    ---@type TSConfig
-    ---@diagnostic disable-next-line: missing-fields
-    opts = {
-      highlight = { enable = true },
-      indent = { enable = true },
-      injections = { enable = true },
-      ensure_installed = {
-        "astro",
-        "bash",
-        "c",
-        "css",
-        "diff",
-        "dockerfile",
-        "fish",
-        "git_config",
-        "git_rebase",
-        "gitattributes",
-        "gitcommit",
-        "gitignore",
-        "go",
-        "gomod",
-        "gosum",
-        "gowork",
-        "gotmpl",
-        "html",
-        "htmldjango",
-        "javascript",
-        "jinja",
-        "jinja_inline",
-        "jsdoc",
-        "json",
-        "json5",
-        "jsonc",
-        "just",
-        "liquid",
-        "lua",
-        "luadoc",
-        "luap",
-        "markdown",
-        "markdown_inline",
-        "ninja",
-        "printf",
-        "python",
-        "query",
-        "regex",
-        "ron",
-        "rst",
-        "rust",
-        "svelte",
-        "toml",
-        "tsx",
-        "twig",
-        "typescript",
-        "vim",
-        "vimdoc",
-        "xml",
-        "yaml",
-      },
-      incremental_selection = {
-        enable = true,
-        keymaps = {
-          init_selection = "<C-space>",
-          node_incremental = "<C-space>",
-          scope_incremental = false,
-          node_decremental = "<bs>",
-        },
-      },
-      textobjects = {
-        move = {
-          enable = true,
-          goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
-          goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
-          goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
-          goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
-        },
-      },
-    },
   },
   {
     "nvim-treesitter/nvim-treesitter-context",
