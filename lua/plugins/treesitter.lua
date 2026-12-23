@@ -1,6 +1,7 @@
 local ensure_installed = {
   "astro",
   "bash",
+  "blood",
   "c",
   "contract",
   "css",
@@ -54,6 +55,13 @@ local ensure_installed = {
 
 local function register_custom_parsers()
   local parsers = require("nvim-treesitter.parsers")
+  parsers.blood = {
+    install_info = {
+      url = "https://github.com/anomalyco/tree-sitter-blood",
+      queries = "queries",
+    },
+    tier = 2,
+  }
   parsers.contract = {
     install_info = {
       url = "https://github.com/joshuadavidthomas/tree-sitter-contract",

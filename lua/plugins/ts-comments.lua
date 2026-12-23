@@ -1,5 +1,9 @@
 return {
   "folke/ts-comments.nvim",
   event = "LazyFile",
-  opts = {},
+  opts = {
+    lang = {
+      blood = "// %s",
+    },
+  },
 }

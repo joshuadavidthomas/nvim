@@ -1,5 +1,6 @@
 vim.filetype.add({
   extension = {
+    blood = "blood",
     contract = "exact-contract",
     ebnf = "ebnf",
     forma = "exact-forma",

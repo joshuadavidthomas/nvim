@@ -164,3 +164,17 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.bo[args.buf].expandtab = true
   end,
 })
+
+-- Blood indentation and comment defaults (4-space indent, // and /// comments only)
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("blood-filetype"),
+  pattern = "blood",
+  callback = function(args)
+    vim.bo[args.buf].commentstring = "// %s"
+    vim.bo[args.buf].comments = ":///,://"
+    vim.bo[args.buf].shiftwidth = 4
+    vim.bo[args.buf].tabstop = 4
+    vim.bo[args.buf].softtabstop = 4
+    vim.bo[args.buf].expandtab = true
+  end,
+})
